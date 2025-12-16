@@ -5,5 +5,5 @@
 )
 @echo COMPILATION FINISHED
 @echo --------------------
-@java -cp bin Main
+@java -cp bin Main input-example.obj
 @echo --------------------

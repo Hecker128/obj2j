@@ -5,10 +5,15 @@ import java.util.Scanner;
 
 class Main {
 	public static void main(String[] args) {
+		if (args.length == 0) {
+			System.out.println("Input file path not provided");
+			return;
+		}
+
 		String[][] vertices = {};
 		String[][] faces = {};
 
-		final File inputFile = new File("input.obj");
+		final File inputFile = new File(args[0]);
 		final Scanner scanner;
 		try {
 			scanner = new Scanner(inputFile);
@@ -19,7 +24,6 @@ class Main {
 
 		while (scanner.hasNextLine()) {
 			final String line = scanner.nextLine();
-			//System.out.println("Parsing line \"" + line + "\"");
 
 			final int spaceIndex = line.indexOf(' ');
 			if (spaceIndex < 1)
