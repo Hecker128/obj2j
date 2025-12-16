@@ -1,0 +1,79 @@
+import java.io.File;
+import java.io.FileNotFoundException;
+import java.util.Arrays;
+import java.util.Scanner;
+
+class Main {
+	public static void main(String[] args) {
+		String[][] vertices = {};
+		String[][] faces = {};
+
+		final File inputFile = new File("input.obj");
+		final Scanner scanner;
+		try {
+			scanner = new Scanner(inputFile);
+		} catch (FileNotFoundException e) {
+			System.out.println("Failed to find input file (FileNotFoundException)");
+			return;
+		}
+
+		while (scanner.hasNextLine()) {
+			final String line = scanner.nextLine();
+			//System.out.println("Parsing line \"" + line + "\"");
+
+			final int spaceIndex = line.indexOf(' ');
+			if (spaceIndex < 1)
+				continue;
+
+			int sepIndex;
+			switch (line.substring(0, spaceIndex)) {
+			case "v":
+				vertices = Arrays.copyOf(vertices, vertices.length + 1);
+				vertices[vertices.length - 1] = new String[3];
+
+				sepIndex = spaceIndex;
+				for (int i = 0; i < 3; i++) {
+					int nextSepIndex = line.indexOf(' ', sepIndex + 1);
+					if (nextSepIndex == -1)
+						nextSepIndex = line.length();
+
+					vertices[vertices.length - 1][i] = line.substring(sepIndex + 1, nextSepIndex);
+					sepIndex = nextSepIndex;
+				}
+				continue;
+			case "f":
+				faces = Arrays.copyOf(faces, faces.length + 1);
+				faces[faces.length - 1] = new String[3];
+
+				sepIndex = spaceIndex;
+				for (int i = 0; i < 3; i++) {
+					int nextSepIndex = line.indexOf(' ', sepIndex + 1);
+					if (nextSepIndex == -1)
+						nextSepIndex = line.length();
+
+					faces[faces.length - 1][i] = line.substring(sepIndex + 1, nextSepIndex);
+
+					final int slashIndex = faces[faces.length - 1][i].indexOf('/');
+					if (slashIndex >= -1)
+						faces[faces.length - 1][i] = faces[faces.length - 1][i].substring(0, slashIndex);
+
+					sepIndex = nextSepIndex;
+				}
+				continue;
+			}
+			
+			System.out.println("Skipping line starting with \"" + line.substring(0, spaceIndex) + "\"");
+		}
+
+		System.out.println("\n**** RESULT ****");
+		System.out.println("final float[] vertices = {");
+		for (String[] vertex : vertices)
+			System.out.println("\t" + String.join("f, ", vertex) + "f,");
+		System.out.println("};");
+		System.out.println("final int[] faces = {");
+		for (String[] face : faces)
+			System.out.println("\t" + String.join(", ", face) + ",");
+		System.out.println("};");
+		System.out.println("****************");
+	}
+}
