@@ -5,6 +5,10 @@ import java.util.Scanner;
 
 class Main {
 	public static void main(String[] args) {
+
+		final int numVerticesPerLine = 3;
+		final int numFacesPerLine = 8;
+
 		if (args.length == 0) {
 			System.out.println("Input file path not provided");
 			return;
@@ -22,8 +26,9 @@ class Main {
 			return;
 		}
 
-		while (scanner.hasNextLine()) {
+		for (int lineNr = 1; scanner.hasNextLine(); lineNr++) {
 			final String line = scanner.nextLine();
+			System.out.println("Parsing line " + lineNr);
 
 			final int spaceIndex = line.indexOf(' ');
 			if (spaceIndex < 1)
@@ -58,7 +63,7 @@ class Main {
 					faces[faces.length - 1][i] = line.substring(sepIndex + 1, nextSepIndex);
 
 					final int slashIndex = faces[faces.length - 1][i].indexOf('/');
-					if (slashIndex >= -1)
+					if (slashIndex != -1)
 						faces[faces.length - 1][i] = faces[faces.length - 1][i].substring(0, slashIndex);
 
 					sepIndex = nextSepIndex;
@@ -70,14 +75,23 @@ class Main {
 		}
 
 		System.out.println("\n**** RESULT ****");
+
 		System.out.println("final float[] vertices = {");
-		for (String[] vertex : vertices)
-			System.out.println("\t" + String.join("f, ", vertex) + "f,");
+		for (int i = 0; i < vertices.length; i += numVerticesPerLine) {
+			for (int j = 0; j < numVerticesPerLine && i + j < vertices.length; j++)
+				System.out.print("\t" + String.join("f, ", vertices[i + j]) + "f,");
+			System.out.println();
+		}
 		System.out.println("};");
-		System.out.println("final int[] faces = {");
-		for (String[] face : faces)
-			System.out.println("\t" + String.join(", ", face) + ",");
+
+		System.out.println("final short[] faces = {");
+		for (int i = 0; i < faces.length; i += numFacesPerLine) {
+			for (int j = 0; j < numFacesPerLine && i + j < faces.length; j++)
+				System.out.print("\t" + String.join(", ", faces[i + j]) + ",");
+			System.out.println();
+		}
 		System.out.println("};");
+
 		System.out.println("****************");
 	}
 }
