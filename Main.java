@@ -15,7 +15,7 @@ class Main {
 		}
 
 		String[][] vertices = {};
-		String[][] faces = {};
+		int[][] faces = {};
 
 		final File inputFile = new File(args[0]);
 		final Scanner scanner;
@@ -52,19 +52,25 @@ class Main {
 				continue;
 			case "f":
 				faces = Arrays.copyOf(faces, faces.length + 1);
-				faces[faces.length - 1] = new String[3];
+				faces[faces.length - 1] = new int[3];
 
 				sepIndex = spaceIndex;
 				for (int i = 0; i < 3; i++) {
 					int nextSepIndex = line.indexOf(' ', sepIndex + 1);
 					if (nextSepIndex == -1)
 						nextSepIndex = line.length();
-
-					faces[faces.length - 1][i] = line.substring(sepIndex + 1, nextSepIndex);
-
-					final int slashIndex = faces[faces.length - 1][i].indexOf('/');
+					
+					String entryStr = line.substring(sepIndex + 1, nextSepIndex);	
+					final int slashIndex = entryStr.indexOf('/');
 					if (slashIndex != -1)
-						faces[faces.length - 1][i] = faces[faces.length - 1][i].substring(0, slashIndex);
+						entryStr = entryStr.substring(0, slashIndex);
+
+					try {
+						faces[faces.length - 1][i] = Integer.parseInt(entryStr) - 1;
+					} catch (NumberFormatException e) {
+						System.out.println("NumberFormatException on an entry in a face");
+						return;
+					}
 
 					sepIndex = nextSepIndex;
 				}
@@ -82,12 +88,12 @@ class Main {
 				System.out.print("\t" + String.join("f, ", vertices[i + j]) + "f,");
 			System.out.println();
 		}
-		System.out.println("};");
+		System.out.println("};\n");
 
 		System.out.println("final short[] faces = {");
 		for (int i = 0; i < faces.length; i += numFacesPerLine) {
 			for (int j = 0; j < numFacesPerLine && i + j < faces.length; j++)
-				System.out.print("\t" + String.join(", ", faces[i + j]) + ",");
+				System.out.print("\t" + faces[i + j][0] + ", " + faces[i + j][1] + ", " + faces[i + j][2] + ",");
 			System.out.println();
 		}
 		System.out.println("};");
